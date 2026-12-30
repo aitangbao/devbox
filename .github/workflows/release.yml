@@ -1,6 +1,13 @@
 name: Release installers
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build
+        required: true
+        default: v0.1.0
+        type: string
   push:
     tags:
       - 'v*'
@@ -19,12 +26,14 @@ jobs:
       release_id: ${{ steps.release.outputs.id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - name: Create release draft
         id: release
         uses: actions/github-script@v7
         with:
           script: |
-            const tag = context.ref.replace('refs/tags/', '');
+            const tag = context.payload.inputs?.tag || context.ref.replace('refs/tags/', '');
             const {data: releases} = await github.rest.repos.listReleases({...context.repo, per_page:100});
             let release = releases.find(r => r.tag_name === tag);
             if (!release) {
@@ -65,6 +74,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -80,7 +91,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           releaseId: ${{ needs.prepare.outputs.release_id }}
-          tagName: ${{ github.ref_name }}
+          tagName: ${{ github.event.inputs.tag || github.ref_name }}
           args: --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
 
   publish:
