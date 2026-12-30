@@ -93,3 +93,19 @@ assert.equal(
   getNextExecutions("0 0 0 1 1 ? " + futureYear, 1)[0].getFullYear(),
   futureYear,
 );
+
+const { normalizeOrder, moveVisible } = await import("./src/order");
+assert.deepEqual(normalizeOrder(["b", "b", "old"], ["a", "b", "c"]), [
+  "b",
+  "a",
+  "c",
+]);
+assert.deepEqual(
+  moveVisible(["a", "hidden", "b", "c"], ["a", "b", "c"], "a", "c"),
+  ["b", "hidden", "c", "a"],
+);
+assert.deepEqual(moveVisible(["a", "b"], ["a", "b"], "missing", "b"), [
+  "a",
+  "b",
+]);
+console.log("排序兼容旧设置、新增工具及隐藏槽位验证通过");

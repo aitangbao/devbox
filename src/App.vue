@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, watch, onMounted, onUnmounted } from "vue";
 import { NButton, NConfigProvider, NInput, darkTheme } from "naive-ui";
 import {
   Search,
+  GripVertical,
   Settings2,
   X,
   Star,
@@ -20,6 +21,7 @@ import {
   FileInput,
   Download,
 } from "lucide-vue-next";
+import { normalizeOrder, moveVisible } from "./order";
 import { tools, type Tool } from "./catalog";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import ToolWorker from "./worker?worker&inline";
@@ -63,8 +65,55 @@ function readHidden(): string[] {
   }
 }
 const hidden = ref<string[]>(readHidden());
+const toolIds = tools.map((t) => t.id);
+function readOrder(): string[] {
+  try {
+    return normalizeOrder(
+      JSON.parse(localStorage.getItem("toolOrder") || "null"),
+      toolIds,
+    );
+  } catch {
+    return [...toolIds];
+  }
+}
+const order = ref(readOrder());
+const orderedTools = computed(() =>
+  order.value.flatMap((id) => tools.filter((t) => t.id === id)),
+);
+const dragged = ref<string>();
+const dropTarget = ref<string>();
+function finishDrag() {
+  dragged.value = undefined;
+  dropTarget.value = undefined;
+}
+function startDrag(event: DragEvent, id: string) {
+  if (group.value === "最近使用") {
+    event.preventDefault();
+    return;
+  }
+  dragged.value = id;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", id);
+  }
+}
+function dropTool(id: string) {
+  if (dragged.value && group.value !== "最近使用") {
+    order.value = moveVisible(
+      order.value,
+      rows.value.map((t) => t.id),
+      dragged.value,
+      id,
+    );
+  }
+  finishDrag();
+}
+watch(order, (value) =>
+  localStorage.setItem("toolOrder", JSON.stringify(value)),
+);
+
 const managedTools = computed(() =>
-  tools.filter((t) =>
+  orderedTools.value.filter((t) =>
     [t.title, t.id, t.group]
       .join(" ")
       .toLowerCase()
@@ -72,7 +121,7 @@ const managedTools = computed(() =>
   ),
 );
 function setVisible(id: string, visible: boolean) {
-  if(!visible&&active.value?.id===id)home("全部工具");
+  if (!visible && active.value?.id === id) home("全部工具");
   hidden.value = visible
     ? hidden.value.filter((value) => value !== id)
     : [...new Set([...hidden.value, id])];
@@ -109,7 +158,7 @@ const rows = computed(() => {
   const list =
     group.value === "最近使用"
       ? recent.value.flatMap((id) => tools.filter((t) => t.id === id))
-      : tools;
+      : orderedTools.value;
   return list.filter(
     (t) =>
       !hidden.value.includes(t.id) &&
@@ -287,11 +336,22 @@ function paste(e: ClipboardEvent) {
 }
 function key(e: KeyboardEvent) {
   if (managing.value) {
-    if(e.key==="Tab"){
-      const elements=Array.from(document.querySelectorAll<HTMLElement>('.manage-panel button:not([disabled]),.manage-panel input:not([disabled])'));
-      const first=elements[0],last=elements[elements.length-1];
-      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}
-      if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}
+    if (e.key === "Tab") {
+      const elements = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          ".manage-panel button:not([disabled]),.manage-panel input:not([disabled])",
+        ),
+      );
+      const first = elements[0],
+        last = elements[elements.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      }
+      if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
     }
     if (e.key === "Escape") {
       e.preventDefault();
@@ -463,8 +523,45 @@ const hint = computed(
           <article
             v-for="t in rows"
             :key="t.id"
-            :class="colors[tools.indexOf(t) % 5]"
+            :class="[
+              colors[tools.indexOf(t) % 5],
+              {
+                dragging: dragged === t.id,
+                'drop-target': dropTarget === t.id,
+              },
+            ]"
+            :data-tool-id="t.id"
+            @dragover="
+              (event) => {
+                if (dragged && group !== '最近使用') {
+                  event.preventDefault();
+                  dropTarget = t.id;
+                }
+              }
+            "
+            @dragleave="
+              (event) => {
+                if (
+                  !(event.currentTarget as HTMLElement).contains(
+                    event.relatedTarget as Node,
+                  )
+                )
+                  dropTarget = undefined;
+              }
+            "
+            @drop.prevent="dropTool(t.id)"
           >
+            <button
+              v-if="group !== '最近使用'"
+              class="drag-handle"
+              draggable="true"
+              :aria-label="'拖动排序' + t.title"
+              title="拖动排序"
+              @dragstart="startDrag($event, t.id)"
+              @dragend="finishDrag"
+            >
+              <GripVertical :size="16" />
+            </button>
             <button class="card" @click="openTool(t)">
               <span class="badge"><component :is="t.icon" :size="23" /></span
               ><strong>{{ t.title }}</strong

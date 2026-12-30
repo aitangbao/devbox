@@ -503,3 +503,24 @@ select {
   justify-content: flex-end;
   padding-top: 18px;
 }
+
+.drag-handle {
+  position: absolute;
+  right: 43px;
+  top: 12px;
+  width: 28px;
+  height: 32px;
+  color: var(--muted);
+  cursor: grab;
+  z-index: 1;
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+.grid article.dragging {
+  opacity: 0.45;
+}
+.grid article.drop-target {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
