@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use std::{fs::OpenOptions, io::Write, time::SystemTime};
 use tauri::Manager;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
@@ -39,25 +41,20 @@ fn write_download(app: &tauri::AppHandle,bytes:&[u8],ext:&str)->Result<String,St
     Ok(name)
 }
 
-/// 在 macOS 原生目录选择框确认后导出 ZIP，取消时返回空结果。
+/// 使用系统原生目录选择框导出 ZIP，支持 macOS 和 Windows，取消时返回空结果。
 #[tauri::command]
 async fn export_zip(bytes: Vec<u8>) -> Result<Option<String>,String> {
     if bytes.len()>20*1024*1024 || !bytes.starts_with(b"PK") {
         return Err("ZIP 文件无效或过大".into());
     }
+    let folder = rfd::AsyncFileDialog::new()
+        .set_title("选择 SQL 代码 ZIP 的导出目录")
+        .pick_folder().await;
+    let Some(folder) = folder else { return Ok(None); };
+    let folder = folder.path().to_path_buf();
     tauri::async_runtime::spawn_blocking(move || {
-        let result=std::process::Command::new("/usr/bin/osascript")
-            .args(["-e",r#"try
-return POSIX path of (choose folder with prompt "选择 SQL 代码 ZIP 的导出目录")
-on error number -128
-return ""
-end try"#]).output().map_err(|_|"无法打开目录选择框".to_string())?;
-        if !result.status.success(){return Err("目录选择失败".into());}
-        let folder=String::from_utf8(result.stdout).map_err(|_|"目录路径无效".to_string())?;
-        let folder=folder.trim_end_matches('\n');
-        if folder.is_empty(){return Ok(None);}
         let stamp=SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_err(|_|"系统时间无效".to_string())?.as_millis();
-        let path=std::path::Path::new(folder).join(format!("DevBox-{stamp}.zip"));
+        let path=folder.join(format!("DevBox-{stamp}.zip"));
         let mut file=OpenOptions::new().write(true).create_new(true).open(&path).map_err(|_|"无法写入所选目录".to_string())?;
         if file.write_all(&bytes).is_err(){
             let _=std::fs::remove_file(&path);

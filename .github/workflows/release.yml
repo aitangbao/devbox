@@ -1,0 +1,101 @@
+name: Release installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release draft
+        id: release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = context.ref.replace('refs/tags/', '');
+            const {data: releases} = await github.rest.repos.listReleases({...context.repo, per_page:100});
+            let release = releases.find(r => r.tag_name === tag);
+            if (!release) {
+              const {data} = await github.rest.repos.createRelease({
+                ...context.repo, tag_name: tag, name: 'DevBox ' + tag, draft:true,
+                body: [
+                  '中文开发者工具箱，包含 25 个本地工具。',
+                  '',
+                  '下载对应架构的安装包',
+                  '- Mac Apple Silicon（M1/M2/M3/M4 等）请选择 aarch64.dmg。',
+                  '- Mac Intel 请选择 x64.dmg。',
+                  '- Windows 10/11 x64 请选择 x64-setup.exe。',
+                  '',
+                  '包含工具管理、拖动排序及跨平台 SQL 导出目录选择。',
+                  '安装包尚未进行 Apple 公证或 Windows 发行者代码签名。',
+                  '构建通过后发布，Windows 及 Intel Mac 的实际安装运行尚待验证。'
+                ].join('\n')
+              });
+              release = data;
+            }
+            core.setOutput('id', release.id);
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bundle: dmg
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            bundle: dmg
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.94.0'
+          targets: ${{ matrix.target }}
+      - run: npm ci
+      - run: npm test
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          tagName: ${{ github.ref_name }}
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check installers and publish
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const release_id = Number('${{ needs.prepare.outputs.release_id }}');
+            const {data:assets}=await github.rest.repos.listReleaseAssets({...context.repo,release_id});
+            for (const pattern of [/aarch64.*\.dmg$/, /x64.*\.dmg$/, /x64.*\.exe$/]) {
+              if (!assets.some(asset=>pattern.test(asset.name))) {
+                throw new Error('缺少安装包 ' + pattern);
+              }
+            }
+            await github.rest.repos.updateRelease({...context.repo,release_id,draft:false,make_latest:'true'});

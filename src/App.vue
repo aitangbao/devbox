@@ -361,7 +361,7 @@ function key(e: KeyboardEvent) {
   }
 
   if (e.isComposing) return;
-  if (e.metaKey && e.key.toLowerCase() === "k") {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
     search.value?.focus();
     search.value?.select();
@@ -370,7 +370,7 @@ function key(e: KeyboardEvent) {
     if (query.value) query.value = "";
     else home(group.value);
   }
-  if (e.metaKey && e.key === "Enter") execute();
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") execute();
 }
 onMounted(() => {
   window.addEventListener("keydown", key);

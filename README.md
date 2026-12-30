@@ -2,6 +2,18 @@
 
 面向开发者的中文本地工具箱，基于 **Tauri 2、Vue 3、TypeScript、Naive UI**，集成 25 个常用工具，提供 macOS 桌面应用及浏览器运行方式。
 
+## 下载安装包
+
+在 [GitHub Releases](https://github.com/aitangbao/devbox/releases) 下载对应系统和架构的安装包。
+
+| 系统 | 文件 | 安装方式 |
+| --- | --- | --- |
+| Mac Apple Silicon | aarch64.dmg | 打开 DMG，将 DevBox 拖入应用程序 |
+| Mac Intel | x64.dmg | 打开 DMG，将 DevBox 拖入应用程序 |
+| Windows x64 | x64-setup.exe | 运行安装向导 |
+
+发布包通过 GitHub Actions 在对应系统构建。当前尚未配置 Apple 公证和 Windows 发行者代码签名，Intel Mac 和 Windows 安装运行尚待实机验证。
+
 ## 功能
 
 | 分类 | 工具 |
@@ -18,7 +30,7 @@
 
 ## 环境要求
 
-当前桌面版在 **macOS 15、Apple Silicon** 上构建验证。其他系统和 Intel Mac 尚未验证，SQL 导出目录选择目前使用 macOS 原生对话框。
+当前桌面版在 **macOS 15、Apple Silicon** 上构建验证。Intel Mac 和 Windows 的安装运行尚待实机验证，SQL 导出使用跨平台原生目录选择框。
 
 - Node.js 22 或更高版本，包含 npm。当前验证版本为 Node.js 26。
 - Rust 1.94 或更高版本，包含 Cargo。
@@ -91,6 +103,22 @@ src-tauri/target/release/bundle/macos/DevBox.app
 
 构建目标默认采用本机架构。当前仓库未配置 Apple Developer 签名、公证和自动更新，公开分发安装包前需要按发布方的开发者账户配置签名和公证。
 
+### Windows 安装包
+
+在 Windows x64 上准备 Rust MSVC 工具链、Visual Studio C++ Build Tools 和 WebView2 后运行。
+
+```bash
+npm ci
+npm test
+npm run tauri -- build --bundles nsis
+```
+
+产物位于 src-tauri/target/release/bundle/nsis。
+
+### GitHub Releases 自动发布
+
+提交版本修改并推送 v 开头的版本标签会触发 .github/workflows/release.yml。流水线分别构建 Apple Silicon DMG、Intel DMG 和 Windows x64 EXE，三个任务通过并确认安装包已上传后发布 Release。部分构建失败时保留草稿，可在 Actions 中检查失败日志并重跑。
+
 ### 静态网页部署
 
 ```bash
@@ -131,6 +159,8 @@ server {
 | Command + V | 首页识别粘贴的 JSON、JWT、时间戳等内容 |
 | Esc | 关闭工具管理、清除搜索或返回工具箱 |
 
+Windows 可用 Ctrl 替代 Command 执行搜索和运行操作。
+
 全局快捷键被其他应用占用时，可以通过 Dock 或应用程序目录打开。
 
 ### 工具管理
@@ -166,7 +196,7 @@ server {
 - Controller
 - Mapper XML
 
-结果列表可切换文件。“导出 ZIP”在 Mac 桌面版弹出目录选择框，确认后生成带时间戳的 ZIP，取消则结束导出。网页模式直接下载 ZIP。
+结果列表可切换文件。“导出 ZIP”在桌面版弹出系统目录选择框，确认后生成带时间戳的 ZIP，取消则结束导出。网页模式直接下载 ZIP。
 
 模板需要结合目标项目的统一响应、异常、校验、权限、分页插件和业务事务调整。当前解析器面向常用 MySQL DDL，联合主键不受支持。
 
