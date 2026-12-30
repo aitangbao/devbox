@@ -1,7 +1,6 @@
 import {
   LockKeyhole,
   Files,
-  Send,
   Network,
   KeyRound,
   FileCog,
@@ -246,14 +245,6 @@ const rows = [
     Files,
     "编解码",
     "SGVsbG8=",
-  ],
-  [
-    "transfer",
-    "F2F 文件直传",
-    "连接原项目的在线传输服务",
-    Send,
-    "常用工具",
-    "",
   ],
 ] as const;
 

@@ -3,7 +3,7 @@ import { tools } from "./src/catalog";
 import { run } from "./src/engine";
 const values = new Map();
 for (const tool of tools) {
-  if (tool.id === "file" || tool.id === "transfer") continue;
+  if (tool.id === "file") continue;
   const result = await run({
     id: tool.id,
     input: tool.sample,

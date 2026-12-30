@@ -1,6 +1,6 @@
 # DevBox
 
-面向开发者的中文本地工具箱，基于 **Tauri 2、Vue 3、TypeScript、Naive UI**，集成 26 个常用工具，提供 macOS 桌面应用及浏览器运行方式。
+面向开发者的中文本地工具箱，基于 **Tauri 2、Vue 3、TypeScript、Naive UI**，集成 25 个常用工具，提供 macOS 桌面应用及浏览器运行方式。
 
 ## 功能
 
@@ -10,11 +10,11 @@
 | Java 开发 | JSON 转 JavaBean、MySQL DDL 转 MyBatis-Plus 代码、MyBatis 日志还原、雪花 ID 解析 |
 | 编解码 | Base64 文本编解码、Base64 文件互转、URL 编解码、JWT 解码、AES 加解密 |
 | 文本与时间 | 命名转换、文本差异比较、正则测试、Markdown 实时预览、时间戳转换、Cron 表达式解析 |
-| 其他 | UUID、密码生成、二维码、颜色选择器、IPv4/IPv6 计算、F2F 文件传输 |
+| 其他 | UUID、密码生成、二维码、颜色选择器、IPv4/IPv6 计算 |
 
 界面支持搜索、收藏、最近使用、深浅色主题及工具管理。工具管理可隐藏和恢复工具，设置保存于本机。首页卡片右上角提供拖动手柄，支持拖动排序。
 
-除主动连接的 F2F 服务外，转换在本机执行。输入内容在内存中处理，收藏、最近工具标识、主题和隐藏工具标识保存在 localStorage。
+工具转换在本机执行。输入内容在内存中处理，收藏、最近工具标识、主题和隐藏工具标识保存在 localStorage。
 
 ## 环境要求
 
@@ -176,11 +176,9 @@ server {
 
 沿用 cf-tools 的星期和日期匹配规则，0/7 表示周日，日期与星期均受限时任一条件匹配即执行。该规则与部分 Quartz 调度器不同，接入实际调度系统时应核对其语义。命令说明用于参考，界面不会执行这些命令。
 
-### 文件和 F2F
+### 文件转换
 
 Base64 文件转换支持 20 MB 以内的文件，支持 PNG、JPEG、GIF、WebP 预览。
-
-F2F 在点击“连接 F2F”后加载 https://f.219921.xyz/，传输需要联网并依赖该服务可用性。跨设备传输尚未完成端到端验证。
 
 ## 验证
 
@@ -203,7 +201,7 @@ src/
   java.ts          Java 和 MyBatis-Plus 模板
   cron.ts          Cron 解析和执行时间计算
   more.ts          配置格式、AES、密码和 IP 工具
-  Files.vue        文件转换和 F2F 入口
+  Files.vue        Base64 文件转换
   files.ts         文件和 ZIP 导出
 src-tauri/
   src/main.rs      桌面窗口、快捷键和文件保存

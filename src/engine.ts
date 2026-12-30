@@ -82,7 +82,6 @@ export async function run({
     case "ip":
       return network(s);
     case "file":
-    case "transfer":
       throw Error("请在文件面板中操作");
     case "log":
       return restore(input);

@@ -232,7 +232,7 @@ function example() {
   execute();
 }
 function execute() {
-  if (!active.value || ["transfer", "file"].includes(active.value.id)) return;
+  if (!active.value || active.value.id === "file") return;
   reset();
   busy.value = true;
   worker = new ToolWorker();
@@ -616,11 +616,7 @@ const hint = computed(
             /></button
           ><small>{{ active.desc }}</small>
         </div>
-        <Files
-          v-if="active.id === 'file' || active.id === 'transfer'"
-          :key="active.id"
-          :transfer="active.id === 'transfer'"
-        />
+        <Files v-if="active.id === 'file'" :key="active.id" />
         <template v-else>
           <div class="actions">
             <template v-if="active.id === 'config'">

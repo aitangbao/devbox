@@ -7,8 +7,6 @@ const data = ref(""),
   preview = ref(""),
   message = ref("");
 const bytes = shallowRef<Uint8Array>();
-const online = ref(false);
-defineProps<{ transfer: boolean }>();
 function clear() {
   bytes.value = undefined;
   preview.value = message.value = "";
@@ -80,74 +78,50 @@ async function copy() {
 }
 </script>
 <template>
-  <template v-if="transfer">
-    <div class="actions">
-      文件传输使用原项目的在线服务 f.219921.xyz。
-      <n-button type="primary" @click="online = !online">{{
-        online ? "断开连接" : "连接 F2F"
-      }}</n-button>
-    </div>
-    <iframe
-      v-if="online"
-      src="https://f.219921.xyz/"
-      title="F2F 文件直传"
-      allow="clipboard-read; clipboard-write"
-      sandbox="allow-scripts allow-forms allow-same-origin allow-downloads"
-      style="
-        width: 100%;
-        height: 65vh;
-        border: none;
-        border-radius: 14px;
-        background: white;
+  <div class="actions">
+    <input type="file" @change="load" />
+    <n-button @click="decode">解析 Base64</n-button>
+    <n-button :disabled="!data" @click="copy">复制纯 Base64</n-button>
+    <n-button :disabled="!bytes" type="primary" @click="download"
+      >保存文件</n-button
+    >
+    <n-button
+      @click="
+        data = '';
+        name = 'DevBox.bin';
+        clear();
       "
-    ></iframe>
-  </template>
-  <template v-else>
-    <div class="actions">
-      <input type="file" @change="load" />
-      <n-button @click="decode">解析 Base64</n-button>
-      <n-button :disabled="!data" @click="copy">复制纯 Base64</n-button>
-      <n-button :disabled="!bytes" type="primary" @click="download"
-        >保存文件</n-button
-      >
-      <n-button
-        @click="
-          data = '';
-          name = 'DevBox.bin';
+      >清空</n-button
+    >
+  </div>
+  <div class="panes">
+    <section>
+      <div class="bar">Base64 / Data URL</div>
+      <textarea
+        v-model="data"
+        @input="
           clear();
+          name = 'DevBox.bin';
         "
-        >清空</n-button
-      >
-    </div>
-    <div class="panes">
-      <section>
-        <div class="bar">Base64 / Data URL</div>
-        <textarea
-          v-model="data"
-          @input="
-            clear();
-            name = 'DevBox.bin';
-          "
-          placeholder="选择文件自动编码，或粘贴 Base64 后点击解析"
-          spellcheck="false"
+        placeholder="选择文件自动编码，或粘贴 Base64 后点击解析"
+        spellcheck="false"
+      />
+    </section>
+    <section>
+      <div class="bar">文件预览</div>
+      <div style="padding: 18px; overflow: auto">
+        <p>{{ message || "支持 PNG、JPEG、GIF、WebP 图片预览" }}</p>
+        <input
+          v-model="name"
+          aria-label="文件名"
+          style="width: 100%; padding: 9px; background: var(--bg)"
         />
-      </section>
-      <section>
-        <div class="bar">文件预览</div>
-        <div style="padding: 18px; overflow: auto">
-          <p>{{ message || "支持 PNG、JPEG、GIF、WebP 图片预览" }}</p>
-          <input
-            v-model="name"
-            aria-label="文件名"
-            style="width: 100%; padding: 9px; background: var(--bg)"
-          />
-          <img
-            v-if="preview"
-            :src="preview"
-            style="max-width: 100%; margin-top: 20px"
-          />
-        </div>
-      </section>
-    </div>
-  </template>
+        <img
+          v-if="preview"
+          :src="preview"
+          style="max-width: 100%; margin-top: 20px"
+        />
+      </div>
+    </section>
+  </div>
 </template>
