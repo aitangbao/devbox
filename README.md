@@ -8,13 +8,13 @@
 
 可按需显示工具，支持分类搜索、收藏和拖动排序。下图展示自定义后的首页。
 
-![DevBox 工具首页](docs/screenshots/home.png)
+![DevBox 工具首页](docs/screenshots/home.jpg)
 
 ### JSON 格式化
 
 输入与结果并排展示，支持格式化、压缩和复制结果。截图使用应用内置示例。
 
-![DevBox JSON 格式化](docs/screenshots/json.png)
+![DevBox JSON 格式化](docs/screenshots/json.jpg)
 
 ## 下载安装包
 
