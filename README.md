@@ -115,9 +115,11 @@ npm run tauri -- build --bundles nsis
 
 产物位于 src-tauri/target/release/bundle/nsis。
 
-### GitHub Releases 自动发布
+### GitHub Releases 按需发布
 
-提交版本修改并推送 v 开头的版本标签会触发 .github/workflows/release.yml。流水线分别构建 Apple Silicon DMG、Intel DMG 和 Windows x64 EXE，三个任务通过并确认安装包已上传后发布 Release。部分构建失败时保留草稿，可在 Actions 中检查失败日志并重跑。
+日常修改验证通过后仅提交和推送代码，推送分支或版本标签均不会触发安装包发布。只有用户明确要求发布时，才准备相应版本标签，并在 Actions 的 Release installers 工作流中点击 Run workflow，填写标签后启动发布。
+
+手动启动后，流水线分别构建 Apple Silicon DMG、Intel DMG 和 Windows x64 EXE，三个任务通过并确认安装包已上传后发布 Release。部分构建失败时保留草稿，可在 Actions 中检查失败日志并重跑。
 
 ### 静态网页部署
 
