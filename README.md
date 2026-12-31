@@ -2,6 +2,20 @@
 
 面向开发者的中文本地工具箱，基于 **Tauri 2、Vue 3、TypeScript、Naive UI**，集成 25 个常用工具，提供 macOS 桌面应用及浏览器运行方式。
 
+## 应用截图
+
+### 工具首页
+
+可按需显示工具，支持分类搜索、收藏和拖动排序。下图展示自定义后的首页。
+
+![DevBox 工具首页](docs/screenshots/home.png)
+
+### JSON 格式化
+
+输入与结果并排展示，支持格式化、压缩和复制结果。截图使用应用内置示例。
+
+![DevBox JSON 格式化](docs/screenshots/json.png)
+
 ## 下载安装包
 
 在 [GitHub Releases](https://github.com/aitangbao/devbox/releases) 下载对应系统和架构的安装包。
